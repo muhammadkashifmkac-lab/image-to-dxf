@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Image to DXF & SVG Converter for Laser Cutting and CNC (Free, Private)</title>
+<meta name="description" content="Convert PNG or JPG logos and silhouettes into DXF or SVG cut paths for laser, CNC and plasma. Set the exact size in mm or inches. Free, runs in your browser, nothing is uploaded.">
+<style>
+:root{--bg:#eef2f3;--card:#fff;--ink:#12212a;--mut:#58707c;--line:#cfdadf;--acc:#0b5d66;--on:#fff;--cut:#e0126b;--grid:#dbe5e8}
+@media(prefers-color-scheme:dark){:root{--bg:#0e181d;--card:#15252c;--ink:#e8f1f4;--mut:#8fa8b3;--line:#26404a;--acc:#4fd1c5;--on:#06201f;--cut:#ff4d94;--grid:#1c323b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:860px;margin:0 auto;padding:22px 16px 56px}
+h1{font-size:1.7rem;line-height:1.15;margin:6px 0 8px;letter-spacing:-.01em}
+h2{font-size:1.15rem;margin:28px 0 6px}
+.sub{color:var(--mut);margin:0 0 18px;max-width:60ch}
+.drop{display:flex;flex-direction:column;gap:2px;align-items:center;justify-content:center;text-align:center;padding:28px 16px;border:2px dashed var(--line);border-radius:10px;background:var(--card);cursor:pointer}
+.drop.on,.drop:hover{border-color:var(--acc)}
+.drop b{font-size:1.05rem}.drop span{color:var(--mut);font-size:.9rem}
+#work{margin-top:16px}
+#stage{position:relative;border:1px solid var(--line);border-radius:10px;overflow:hidden;background-color:var(--card);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:20px 20px}
+#orig{display:block;width:100%;max-height:70vh;object-fit:contain;opacity:.22}
+#out{position:absolute;inset:0;width:100%;height:100%}
+.ctl{display:grid;gap:14px;margin:16px 0}
+.ctl label{display:grid;gap:4px;font-size:.92rem;color:var(--mut)}
+.ctl label span{display:flex;justify-content:space-between}
+.ctl output{color:var(--ink);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--acc)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.row.chk{color:var(--ink)}
+input[type=number],select{font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+input[type=number]{width:110px}
+#hh{color:var(--mut);font-size:.92rem}
+#stat{margin:0 0 12px;color:var(--mut);font-size:.92rem;min-height:1.4em}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+button{font:inherit;font-weight:600;padding:12px 20px;border-radius:8px;border:2px solid var(--acc);background:var(--acc);color:var(--on);cursor:pointer}
+button.alt{background:transparent;color:var(--acc)}
+button:focus-visible,input:focus-visible,select:focus-visible,.drop:focus-within{outline:3px solid var(--cut);outline-offset:2px}
+.ad{margin:28px 0;min-height:0}
+article p{max-width:64ch;color:var(--mut);margin:4px 0 10px}
+article strong{color:var(--ink)}
+footer{margin-top:36px;color:var(--mut);font-size:.85rem}
+</style>
+</head>
+<body>
+<main>
+<h1>Image to DXF & SVG converter</h1>
+<p class="sub">Turn a logo, silhouette or drawing into clean cut lines for laser, CNC and plasma. Your image stays in your browser and is never uploaded.</p>
+
+<label class="drop" id="drop"><input type="file" id="file" accept="image/*" hidden><b>Choose an image</b><span>or drop it here. PNG, JPG and WebP work best with high contrast.</span></label>
+
+<section id="work" hidden>
+  <div id="stage"><img id="orig" alt="Your original image, faded"><svg id="out" aria-label="Traced cut lines preview"></svg></div>
+  <div class="ctl">
+    <label><span>Threshold (what counts as shape)<output id="tv"></output></span><input type="range" id="th" min="1" max="254" value="128"></label>
+    <label><span>Simplify (higher gives smoother, fewer points)<output id="sv"></output></span><input type="range" id="sp" min="1" max="40" value="8"></label>
+    <label><span>Ignore specks<output id="kv"></output></span><input type="range" id="kl" min="0" max="100" value="8"></label>
+    <label class="row chk"><input type="checkbox" id="inv"> Trace the light areas instead of the dark ones</label>
+    <div class="row"><label style="display:flex;gap:8px;align-items:center">Width <input type="number" id="w" value="100" min="1" step="any"></label>
+      <select id="u" aria-label="Units"><option value="mm">mm</option><option value="in">inches</option></select><span id="hh"></span></div>
+  </div>
+  <p id="stat" role="status"></p>
+  <div class="btns"><button id="bd">Download DXF</button><button id="bs" class="alt">Download SVG</button></div>
+</section>
+
+<!-- Ad slot: paste your AdSense code here after approval -->
+<div class="ad" id="ad"></div>
+
+<article>
+<h2>How to get a clean cut file</h2>
+<p><strong>Start with contrast.</strong> Black shapes on a white background trace best. For a photo, raise or lower the threshold until the outline looks right.</p>
+<p><strong>Set the real size before you download.</strong> The width and unit you enter become the actual size of the file, so it opens at the right scale in LightBurn, Inkscape, Fusion or your CNC software.</p>
+<h2>Questions</h2>
+<p><strong>Is my image uploaded?</strong> No. Everything happens on your device.</p>
+<p><strong>Which software opens the files?</strong> DXF opens in most CAD and CAM tools. SVG opens in LightBurn, Inkscape, Glowforge and xTool software.</p>
+<p><strong>Why do I see extra tiny shapes?</strong> Raise "Ignore specks" or "Simplify" to remove noise.</p>
+</article>
+<footer>Free image to DXF and SVG converter for laser cutting, CNC routing and plasma cutting.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let G,W,H,paths=[],tm,name='traced';
+const cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});
+const TB=[[],[['L','B','d']],[['B','R','c']],[['L','R','d']],[['T','R','b']],[['T','R','b'],['L','B','d']],[['T','B','c']],[['T','L','b']],[['L','T','a']],[['T','B','a']],[['L','T','a'],['B','R','c']],[['T','R','a']],[['L','R','a']],[['B','R','a']],[['L','B','a']],[]];
+const pt=(n,x,y)=>n=='T'?[2*x+1,2*y]:n=='R'?[2*x+2,2*y+1]:n=='B'?[2*x+1,2*y+2]:[2*x,2*y+1];
+const cr=(n,x,y)=>n=='a'?[2*x,2*y]:n=='b'?[2*x+2,2*y]:n=='c'?[2*x+2,2*y+2]:[2*x,2*y+2];
+const area=p=>{let s=0;for(let i=0;i<p.length;i++){const a=p[i],c=p[(i+1)%p.length];s+=a[0]*c[1]-c[0]*a[1]}return s/2};
+function otsu(g){const h=new Array(256).fill(0);for(const v of g)h[v]++;let sum=0;for(let i=0;i<256;i++)sum+=i*h[i];let sB=0,wB=0,best=0,th=128;for(let i=0;i<256;i++){wB+=h[i];if(!wB)continue;const wF=g.length-wB;if(!wF)break;sB+=i*h[i];const v=wB*wF*(sB/wB-(sum-sB)/wF)**2;if(v>best){best=v;th=i}}return Math.min(254,Math.max(1,th))}
+function dp(p,lo,hi,t,keep){const st=[[lo,hi]];while(st.length){const[a,c]=st.pop(),A=p[a],C=p[c],dx=C[0]-A[0],dy=C[1]-A[1],l=Math.hypot(dx,dy);let md=0,mi=-1;
+ for(let i=a+1;i<c;i++){const q=p[i],d=l?Math.abs(dx*(q[1]-A[1])-dy*(q[0]-A[0]))/l:Math.hypot(q[0]-A[0],q[1]-A[1]);if(d>md){md=d;mi=i}}
+ if(md>t&&mi>0){keep[mi]=1;st.push([a,mi],[mi,c])}}}
+function simp(p,t){const n=p.length;let f=0,md=0;for(let i=1;i<n;i++){const d=Math.hypot(p[i][0]-p[0][0],p[i][1]-p[0][1]);if(d>md){md=d;f=i}}
+ const q=p.concat([p[0]]),k=new Uint8Array(n+1);k[0]=k[f]=k[n]=1;dp(q,0,f,t,k);dp(q,f,n,t,k);return q.slice(0,n).filter((_,i)=>k[i])}
+function trace(){
+ const th=+$('th').value,inv=$('inv').checked,P=W+2,Q=H+2,b=new Uint8Array(P*Q),K=8192,nx=new Map();
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++)b[(y+1)*P+x+1]=((G[y*W+x]<th)!==inv)?1:0;
+ for(let y=0;y<Q-1;y++)for(let x=0;x<P-1;x++){const i=y*P+x,k=b[i]*8+b[i+1]*4+b[i+P+1]*2+b[i+P];if(!k||k==15)continue;
+  for(const[e1,e2,r]of TB[k]){let p=pt(e1,x,y),q=pt(e2,x,y);const o=cr(r,x,y),mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2;
+   if((q[0]-p[0])*(o[1]-my)-(q[1]-p[1])*(o[0]-mx)>0)[p,q]=[q,p];nx.set(p[1]*K+p[0],q)}}
+ const seen=new Set(),tol=$('sp').value/10,minA=$('kl').value**2/4;paths=[];
+ for(const k0 of nx.keys()){if(seen.has(k0))continue;let k=k0;const pts=[];
+  while(!seen.has(k)){seen.add(k);const q=nx.get(k);if(!q)break;pts.push([q[0]/2-.5,q[1]/2-.5]);k=q[1]*K+q[0]}
+  if(pts.length>2&&Math.abs(area(pts))>=minA){const s=simp(pts,tol);if(s.length>2)paths.push(s)}}
+}
+const dstr=(s=1,fy=false)=>paths.map(p=>'M'+p.map(q=>(q[0]*s).toFixed(3)+' '+((fy?H-q[1]:q[1])*s).toFixed(3)).join('L')+'Z').join('');
+function run(){if(!G)return;$('tv').textContent=$('th').value;$('sv').textContent=$('sp').value;$('kv').textContent=$('kl').value;
+ trace();$('out').innerHTML=`<path d="${dstr()}" fill="none" stroke="var(--cut)" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>`;
+ const w=+$('w').value||1,u=$('u').value=='mm'?'mm':'in',nodes=paths.reduce((a,p)=>a+p.length,0);
+ $('hh').textContent='× '+(w*H/W).toFixed(2)+' '+u;
+ $('stat').textContent=paths.length?`${paths.length} closed shapes, ${nodes} points. Output size ${w.toFixed(2)} × ${(w*H/W).toFixed(2)} ${u}.`:'No shapes found. Move the threshold or tick the "light areas" box.';}
+const later=()=>{clearTimeout(tm);tm=setTimeout(run,120)};
+function load(f){if(!f)return;name=f.name.replace(/\.[^.]+$/,'')||'traced';const url=URL.createObjectURL(f),im=new Image();
+ im.onload=()=>{const s=Math.min(1,1200/Math.max(im.width,im.height));W=Math.max(1,Math.round(im.width*s));H=Math.max(1,Math.round(im.height*s));cv.width=W;cv.height=H;
+  cx.fillStyle='#fff';cx.fillRect(0,0,W,H);cx.drawImage(im,0,0,W,H);const d=cx.getImageData(0,0,W,H).data;G=new Uint8Array(W*H);
+  for(let i=0;i<G.length;i++)G[i]=(d[i*4]*.299+d[i*4+1]*.587+d[i*4+2]*.114)|0;
+  $('th').value=otsu(G);$('orig').src=url;$('out').setAttribute('viewBox',`0 0 ${W} ${H}`);$('work').hidden=false;run();$('work').scrollIntoView({behavior:'smooth'})};
+ im.onerror=()=>alert('This file could not be read as an image. Try a PNG or JPG.');im.src=url}
+function dl(t,n,m){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:m}));a.download=n;document.body.appendChild(a);a.click();a.remove()}
+$('file').onchange=e=>load(e.target.files[0]);
+const dz=$('drop');['dragover','dragenter'].forEach(v=>dz.addEventListener(v,e=>{e.preventDefault();dz.classList.add('on')}));
+['dragleave','drop'].forEach(v=>dz.addEventListener(v,e=>{e.preventDefault();dz.classList.remove('on')}));
+dz.addEventListener('drop',e=>load(e.dataTransfer.files[0]));
+['th','sp','kl','inv','w','u'].forEach(i=>$(i).addEventListener('input',later));
+$('bd').onclick=()=>{if(!paths.length)return;const w=+$('w').value||1,s=w/W;let o='0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1009\n9\n$INSUNITS\n70\n'+($('u').value=='mm'?4:1)+'\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n';
+ for(const p of paths){o+='0\nPOLYLINE\n8\n0\n66\n1\n70\n1\n';for(const q of p)o+='0\nVERTEX\n8\n0\n10\n'+(q[0]*s).toFixed(4)+'\n20\n'+((H-q[1])*s).toFixed(4)+'\n30\n0.0\n';o+='0\nSEQEND\n8\n0\n'}
+ dl(o+'0\nENDSEC\n0\nEOF\n',name+'.dxf','application/dxf')};
+$('bs').onclick=()=>{if(!paths.length)return;const w=+$('w').value||1,h=w*H/W,u=$('u').value=='mm'?'mm':'in';
+ dl(`<svg xmlns="http://www.w3.org/2000/svg" width="${w.toFixed(3)}${u}" height="${h.toFixed(3)}${u}" viewBox="0 0 ${w.toFixed(3)} ${h.toFixed(3)}"><path fill="none" stroke="#000" stroke-width="${(w/1000).toFixed(4)}" d="${dstr(w/W)}"/></svg>`,name+'.svg','image/svg+xml')};
+</script>
+</body>
+</html>
