@@ -1,0 +1,29 @@
+:root{--bg:#eef2f3;--card:#fff;--ink:#12212a;--mut:#58707c;--line:#cfdadf;--acc:#0b5d66;--on:#fff;--cut:#e0126b;--grid:#dbe5e8}
+@media(prefers-color-scheme:dark){:root{--bg:#0e181d;--card:#15252c;--ink:#e8f1f4;--mut:#8fa8b3;--line:#26404a;--acc:#4fd1c5;--on:#06201f;--cut:#ff4d94;--grid:#1c323b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:860px;margin:0 auto;padding:22px 16px 56px}
+nav{display:flex;flex-wrap:wrap;gap:6px 18px;margin-bottom:14px;font-size:.92rem}
+nav a{color:var(--acc);text-decoration:none;font-weight:600;padding:4px 0}
+nav a[aria-current]{color:var(--ink);border-bottom:2px solid var(--cut)}
+h1{font-size:1.7rem;line-height:1.15;margin:6px 0 8px;letter-spacing:-.01em}
+h2{font-size:1.15rem;margin:28px 0 6px}
+.sub{color:var(--mut);margin:0 0 18px;max-width:60ch}
+.drop{display:flex;flex-direction:column;gap:2px;align-items:center;justify-content:center;text-align:center;padding:28px 16px;border:2px dashed var(--line);border-radius:10px;background:var(--card);cursor:pointer}
+.drop.on,.drop:hover{border-color:var(--acc)}
+.drop b{font-size:1.05rem}.drop span{color:var(--mut);font-size:.9rem}
+#work{margin-top:16px}
+#stage{border:1px solid var(--line);border-radius:10px;overflow:hidden;background-color:var(--card);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:20px 20px}
+#out{display:block;width:100%;height:auto;max-height:70vh}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:16px 0}
+.ctl label{display:flex;gap:8px;align-items:center;color:var(--mut);font-size:.92rem}
+input[type=number],select{font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+input[type=number]{width:110px}
+#stat{margin:0 0 12px;color:var(--mut);font-size:.92rem;min-height:1.4em}
+button{font:inherit;font-weight:600;padding:12px 20px;border-radius:8px;border:2px solid var(--acc);background:var(--acc);color:var(--on);cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,.drop:focus-within{outline:3px solid var(--cut);outline-offset:2px}
+.ad{margin:28px 0}
+article p{max-width:64ch;color:var(--mut);margin:4px 0 10px}
+article strong{color:var(--ink)}
+footer{margin-top:36px;color:var(--mut);font-size:.85rem}
+#hid{position:absolute;left:-9999px;top:0;width:1000px;height:1000px;visibility:hidden}

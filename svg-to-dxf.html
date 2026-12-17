@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SVG to DXF Converter for Laser Cutting and CNC (Free, Private)</title>
+<meta name="description" content="Convert SVG files to DXF for laser, CNC and plasma. Curves become clean polylines and you set the exact size in mm or inches. Free, runs in your browser, no upload.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<nav><a href="./">Image to DXF</a><a href="svg-to-dxf.html" aria-current="page">SVG to DXF</a><a href="dxf-to-svg.html">DXF to SVG</a></nav>
+<h1>SVG to DXF converter</h1>
+<p class="sub">Convert an SVG into a DXF that opens in CAD and CAM software. Curves are turned into smooth polylines. Your file never leaves your browser.</p>
+<label class="drop" id="drop"><input type="file" id="file" accept=".svg,image/svg+xml" hidden><b>Choose an SVG file</b><span>or drop it here</span></label>
+<section id="work" hidden>
+  <div id="stage"><svg id="out" aria-label="Preview of the converted paths"></svg></div>
+  <div class="ctl"><label>Width <input type="number" id="w" value="100" min="0.01" step="any"></label>
+    <select id="u" aria-label="Units"><option value="mm">mm</option><option value="in">inches</option></select></div>
+  <p id="stat" role="status"></p>
+  <button id="bd">Download DXF</button>
+</section>
+<div class="ad"></div>
+<article>
+<h2>Tips for a clean DXF</h2>
+<p><strong>Convert text to paths first.</strong> Text objects have no outline until you convert them. In Inkscape use Path, then Object to Path.</p>
+<p><strong>Set the real size.</strong> The width you enter becomes the real width of the DXF, so it opens at the right scale in your CAM software.</p>
+<p><strong>Shapes only.</strong> Images embedded inside the SVG are ignored. Only lines, curves and shapes are converted.</p>
+<h2>Questions</h2>
+<p><strong>Is my file uploaded?</strong> No. The conversion runs on your device.</p>
+<p><strong>Why is my file shown as empty?</strong> The SVG may contain only text or images. Convert text to paths and try again.</p>
+</article>
+<footer>Free SVG to DXF converter for laser cutting, CNC routing and plasma cutting.</footer>
+</main>
+<div id="hid"></div>
+<script>
+const $=id=>document.getElementById(id);
+let polys=[],vb=[0,0,1,1],name='drawing';
+function dp(p,lo,hi,t,k){const st=[[lo,hi]];while(st.length){const[a,c]=st.pop(),A=p[a],C=p[c],dx=C[0]-A[0],dy=C[1]-A[1],l=Math.hypot(dx,dy);let md=0,mi=-1;
+ for(let i=a+1;i<c;i++){const q=p[i],d=l?Math.abs(dx*(q[1]-A[1])-dy*(q[0]-A[0]))/l:Math.hypot(q[0]-A[0],q[1]-A[1]);if(d>md){md=d;mi=i}}
+ if(md>t&&mi>0){k[mi]=1;st.push([a,mi],[mi,c])}}}
+function simp(p,t){const k=new Uint8Array(p.length);k[0]=k[p.length-1]=1;dp(p,0,p.length-1,t,k);return p.filter((_,i)=>k[i])}
+function parse(t){
+ const doc=new DOMParser().parseFromString(t,'image/svg+xml'),s=doc.documentElement;
+ if(s.nodeName!='svg'||doc.querySelector('parsererror')){alert('This does not look like a valid SVG file.');return}
+ const h=$('hid');h.innerHTML='';const root=document.importNode(s,true);h.appendChild(root);
+ let v=(root.getAttribute('viewBox')||'').trim().split(/[\s,]+/).map(Number);
+ if(v.length!=4||v.some(isNaN)){let w=parseFloat(root.getAttribute('width')),ht=parseFloat(root.getAttribute('height'));
+  if(!(w>0&&ht>0)){const b=root.getBBox();v=[b.x,b.y,b.width||1,b.height||1]}else v=[0,0,w,ht]}
+ vb=v;root.setAttribute('viewBox',v.join(' '));root.setAttribute('width','1000');root.setAttribute('height','1000');
+ const inv=root.getScreenCTM().inverse(),diag=Math.hypot(v[2],v[3]);polys=[];
+ for(const el of root.querySelectorAll('path,rect,circle,ellipse,line,polyline,polygon')){
+  if(el.closest('defs,clipPath,mask,symbol,marker,pattern'))continue;
+  let L;try{L=el.getTotalLength()}catch(e){continue}if(!(L>0))continue;
+  const m=inv.multiply(el.getScreenCTM()),sc=Math.sqrt(Math.abs(m.a*m.d-m.b*m.c)),n=Math.min(4000,Math.max(12,Math.ceil(L*sc/(diag/500)))),st=L*sc/n;
+  let cur=[];const parts=[];
+  for(let i=0;i<=n;i++){const p=el.getPointAtLength(L*i/n),q=[m.a*p.x+m.c*p.y+m.e-v[0],m.b*p.x+m.d*p.y+m.f-v[1]],l=cur[cur.length-1];
+   if(l&&Math.hypot(q[0]-l[0],q[1]-l[1])>st*2.5){parts.push(cur);cur=[]}cur.push(q)}
+  parts.push(cur);
+  for(const c of parts){if(c.length<2)continue;const closed=c.length>3&&Math.hypot(c[0][0]-c[c.length-1][0],c[0][1]-c[c.length-1][1])<st*1.5;
+   if(closed)c.pop();const sp=simp(c,diag/5000);if(sp.length>1)polys.push({p:sp,closed})}}
+ const hasText=!!root.querySelector('text');h.innerHTML='';
+ $('work').hidden=false;$('out').setAttribute('viewBox',`0 0 ${v[2]} ${v[3]}`);
+ $('out').innerHTML='<path fill="none" stroke="var(--cut)" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linejoin="round" d="'+polys.map(o=>'M'+o.p.map(q=>q[0].toFixed(2)+' '+q[1].toFixed(2)).join('L')+(o.closed?'Z':'')).join('')+'"/>';
+ info(hasText);$('work').scrollIntoView({behavior:'smooth'})}
+let txt=false;
+function info(t){if(t!==undefined)txt=t;const w=+$('w').value||1,u=$('u').value;
+ $('stat').textContent=polys.length?`${polys.length} paths found. Output size ${w.toFixed(2)} × ${(w*vb[3]/vb[2]).toFixed(2)} ${u}.`+(txt?' Text was ignored. Convert it to paths first.':''):'No shapes found.'+(txt?' This SVG only has text. Convert it to paths first.':'')}
+function load(f){if(!f)return;name=f.name.replace(/\.[^.]+$/,'')||'drawing';const r=new FileReader();r.onload=()=>parse(r.result);r.readAsText(f)}
+$('file').onchange=e=>load(e.target.files[0]);
+const dz=$('drop');['dragover','dragenter'].forEach(v=>dz.addEventListener(v,e=>{e.preventDefault();dz.classList.add('on')}));
+['dragleave','drop'].forEach(v=>dz.addEventListener(v,e=>{e.preventDefault();dz.classList.remove('on')}));
+dz.addEventListener('drop',e=>load(e.dataTransfer.files[0]));
+$('w').oninput=$('u').onchange=()=>info();
+$('bd').onclick=()=>{if(!polys.length)return;const s=(+$('w').value||1)/vb[2],vh=vb[3];
+ let o='0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1009\n9\n$INSUNITS\n70\n'+($('u').value=='mm'?4:1)+'\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n';
+ for(const e of polys){o+='0\nPOLYLINE\n8\n0\n66\n1\n70\n'+(e.closed?1:0)+'\n';for(const q of e.p)o+='0\nVERTEX\n8\n0\n10\n'+(q[0]*s).toFixed(4)+'\n20\n'+((vh-q[1])*s).toFixed(4)+'\n30\n0.0\n';o+='0\nSEQEND\n8\n0\n'}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([o+'0\nENDSEC\n0\nEOF\n'],{type:'application/dxf'}));a.download=name+'.dxf';document.body.appendChild(a);a.click();a.remove()};
+</script>
+</body>
+</html>

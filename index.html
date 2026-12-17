@@ -40,10 +40,12 @@ button:focus-visible,input:focus-visible,select:focus-visible,.drop:focus-within
 article p{max-width:64ch;color:var(--mut);margin:4px 0 10px}
 article strong{color:var(--ink)}
 footer{margin-top:36px;color:var(--mut);font-size:.85rem}
+nav{display:flex;flex-wrap:wrap;gap:6px 18px;margin-bottom:14px;font-size:.92rem}nav a{color:var(--acc);text-decoration:none;font-weight:600;padding:4px 0}nav a[aria-current]{color:var(--ink);border-bottom:2px solid var(--cut)}
 </style>
 </head>
 <body>
 <main>
+<nav><a href="./" aria-current="page">Image to DXF</a><a href="svg-to-dxf.html">SVG to DXF</a><a href="dxf-to-svg.html">DXF to SVG</a></nav>
 <h1>Image to DXF & SVG converter</h1>
 <p class="sub">Turn a logo, silhouette or drawing into clean cut lines for laser, CNC and plasma. Your image stays in your browser and is never uploaded.</p>
 
