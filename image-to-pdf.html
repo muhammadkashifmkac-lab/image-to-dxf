@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Image to PDF Converter: JPG, PNG to PDF (Free, No Upload)</title>
+<meta name="description" content="Combine JPG, PNG and WebP images into one PDF. Choose A4, Letter or fit-to-image page size, reorder pages and download. Free, runs in your browser, nothing is uploaded.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<nav><a href="./">Image to DXF</a><a href="svg-to-dxf.html">SVG to DXF</a><a href="dxf-to-svg.html">DXF to SVG</a><a href="image-to-pdf.html" aria-current="page">Image to PDF</a><a href="pdf-to-image.html">PDF to Image</a></nav>
+<h1>Image to PDF converter</h1>
+<p class="sub">Turn one or many images into a single PDF. Your images stay on your device and are never uploaded.</p>
+<label class="drop" id="drop"><input type="file" id="file" accept="image/*" multiple hidden><b>Choose images</b><span>or drop them here. JPG, PNG and WebP. Each image becomes one page.</span></label>
+<section id="work" hidden>
+  <ul class="lst" id="lst"></ul>
+  <div class="ctl">
+    <label>Page <select id="ps"><option value="a4">A4</option><option value="letter">Letter</option><option value="fit">Fit to image</option></select></label>
+    <label>Margin <select id="mg"><option value="0">None</option><option value="24" selected>Small</option><option value="48">Large</option></select></label>
+    <label>Quality <select id="q"><option value="0.92">High</option><option value="0.75" selected>Medium</option><option value="0.55">Small file</option></select></label>
+  </div>
+  <p id="stat" role="status"></p>
+  <button id="go">Create PDF</button>
+</section>
+<div class="ad"></div>
+<article>
+<h2>How it works</h2>
+<p><strong>Order matters.</strong> Pages follow the list order. Use the up arrow to move an image earlier.</p>
+<p><strong>Page size.</strong> A4 and Letter place each image in the middle of the page and turn the page sideways for wide images. "Fit to image" makes each page the same shape as its image.</p>
+<p><strong>File size.</strong> Choose "Small file" for emailing or uploading to sites with a size limit.</p>
+<h2>Questions</h2>
+<p><strong>Is my image uploaded?</strong> No. The PDF is built on your device.</p>
+<p><strong>Why was an image rejected?</strong> Some formats such as HEIC cannot be read by every browser. Save it as JPG or PNG first.</p>
+</article>
+<footer>Free image to PDF converter. No sign up, no watermark.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);let F=[];
+function draw(){const ul=$('lst');ul.innerHTML='';
+ F.forEach((x,i)=>{const li=document.createElement('li'),im=new Image(),sp=document.createElement('span'),u=document.createElement('button'),d=document.createElement('button');
+  im.src=x.u;im.alt='';sp.textContent=(i+1)+'. '+x.f.name;u.textContent='↑';u.setAttribute('aria-label','Move up');u.disabled=!i;d.textContent='✕';d.setAttribute('aria-label','Remove');
+  u.onclick=()=>{[F[i-1],F[i]]=[F[i],F[i-1]];draw()};d.onclick=()=>{F.splice(i,1);draw()};li.append(im,sp,u,d);ul.appendChild(li)});
+ $('work').hidden=!F.length;$('stat').textContent=F.length?F.length+(F.length>1?' pages':' page')+' ready.':''}
+function add(fs){for(const f of fs)if(f.type.startsWith('image/'))F.push({f,u:URL.createObjectURL(f)});draw()}
+async function jpg(x,q,mx){const im=await createImageBitmap(x.f),s=Math.min(1,mx/Math.max(im.width,im.height)),w=Math.round(im.width*s),h=Math.round(im.height*s),c=document.createElement('canvas');c.width=w;c.height=h;
+ const t=c.getContext('2d');t.fillStyle='#fff';t.fillRect(0,0,w,h);t.drawImage(im,0,0,w,h);
+ const b=await new Promise(r=>c.toBlob(r,'image/jpeg',q));return{w,h,d:new Uint8Array(await b.arrayBuffer())}}
+$('go').onclick=async()=>{const bt=$('go');bt.disabled=true;$('stat').textContent='Creating PDF...';
+ try{const q=+$('q').value,mx=q>.9?3000:q>.7?2000:1400,ps=$('ps').value,mg=+$('mg').value,im=[];
+  for(const x of F){try{im.push(await jpg(x,q,mx))}catch(e){throw new Error('Could not read "'+x.f.name+'". Save it as JPG or PNG and try again.')}}
+  const enc=new TextEncoder(),parts=[],off=[];let len=0;
+  const add=x=>{const b=typeof x=='string'?enc.encode(x):x;parts.push(b);len+=b.length};
+  const ob=(n,s)=>{off[n]=len;add(n+' 0 obj\n'+s+'\nendobj\n')},n=im.length;
+  add('%PDF-1.4\n');ob(1,'<< /Type /Catalog /Pages 2 0 R >>');
+  ob(2,'<< /Type /Pages /Kids ['+im.map((_,i)=>(3+3*i)+' 0 R').join(' ')+'] /Count '+n+' >>');
+  im.forEach((m,i)=>{let W,H,iw,ih;
+   if(ps=='fit'){iw=m.w*.75;ih=m.h*.75;W=iw+2*mg;H=ih+2*mg}
+   else{[W,H]=ps=='a4'?[595.28,841.89]:[612,792];if(m.w>m.h)[W,H]=[H,W];const s=Math.min((W-2*mg)/m.w,(H-2*mg)/m.h);iw=m.w*s;ih=m.h*s}
+   const x=(W-iw)/2,y=(H-ih)/2,p=3+3*i,c=`q ${iw.toFixed(2)} 0 0 ${ih.toFixed(2)} ${x.toFixed(2)} ${y.toFixed(2)} cm /Im0 Do Q`;
+   ob(p,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W.toFixed(2)} ${H.toFixed(2)}] /Resources << /XObject << /Im0 ${p+2} 0 R >> >> /Contents ${p+1} 0 R >>`);
+   ob(p+1,`<< /Length ${c.length} >>\nstream\n${c}\nendstream`);
+   off[p+2]=len;add(`${p+2} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${m.w} /Height ${m.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${m.d.length} >>\nstream\n`);add(m.d);add('\nendstream\nendobj\n')});
+  const N=3*n+3,xr=len;add('xref\n0 '+N+'\n0000000000 65535 f \n');for(let i=1;i<N;i++)add(String(off[i]).padStart(10,'0')+' 00000 n \n');
+  add(`trailer\n<< /Size ${N} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`);
+  const blob=new Blob(parts,{type:'application/pdf'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='images.pdf';document.body.appendChild(a);a.click();a.remove();
+  $('stat').textContent='Done. PDF size '+(blob.size/1048576).toFixed(2)+' MB.'}
+ catch(e){$('stat').textContent=e.message||'Something went wrong.'}bt.disabled=false};
+$('file').onchange=e=>{add(e.target.files);e.target.value=''};
+const dz=$('drop');['dragover','dragenter'].forEach(v=>dz.addEventListener(v,e=>{e.preventDefault();dz.classList.add('on')}));
+['dragleave','drop'].forEach(v=>dz.addEventListener(v,e=>{e.preventDefault();dz.classList.remove('on')}));
+dz.addEventListener('drop',e=>add(e.dataTransfer.files));
+</script>
+</body>
+</html>
